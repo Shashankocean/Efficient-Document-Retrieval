@@ -1,0 +1,84 @@
+# Snowflake RAG System Configuration
+
+# Snowflake Connection Settings
+snowflake:
+  account: "BKFSIEL-HI40088"  # e.g., xy12345.us-east-1
+  user: !ENV "${SNOWFLAKE_USER}"  # Use environment variables for secrets
+  password: !ENV "${SNOWFLAKE_PASSWORD}"  # Use environment variables for secrets
+  database: "SNOWFLAKE_LEARNING_DB"
+  schema: "PUBLIC"
+  warehouse: "SNOWFLAKE_LEARNING_WH"
+  
+  # LLM and Vector Models
+  model_name: "mistral-large"  # Available: mistral-large, mistral-medium
+  embedding_model: "snowflake-arctic-embed-m"  # 768-dim embeddings
+  vector_table: "document_embeddings"
+
+# RAG Configuration
+rag:
+  # Document Chunking
+  chunk_size: 512  # Characters per chunk
+  chunk_overlap: 50  # Overlap between chunks
+  
+  # Retrieval Settings
+  top_k: 5  # Number of documents to retrieve
+  similarity_threshold: 0.3  # Minimum similarity score
+  
+  # Response Generation
+  max_tokens: 1024
+  temperature: 0.5
+  top_p: 0.9
+  
+  # Caching
+  enable_cache: true
+  cache_ttl: 3600  # Cache time-to-live in seconds
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_file: "logs/rag_app.log"
+  max_file_size: 10485760  # 10MB
+  backup_count: 5
+
+# Document Processing
+document_processing:
+  supported_formats:
+    - ".pdf"
+    - ".txt"
+    - ".docx"
+    - ".md"
+  
+  # PDF-specific settings
+  pdf:
+    extract_text: true
+    preserve_formatting: false
+  
+  # Text-specific settings
+  text:
+    encoding: "utf-8"
+  
+  # Preprocessing
+  preprocessing:
+    remove_special_chars: false
+    lowercase: false
+    remove_extra_whitespace: true
+
+# API Rate Limiting
+rate_limiting:
+  enabled: true
+  requests_per_minute: 60
+  tokens_per_minute: 3000
+
+# Error Handling
+error_handling:
+  retry_attempts: 3
+  retry_delay: 2  # seconds
+  timeout: 30  # seconds
+  fail_gracefully: true
+
+# Development Settings
+development:
+  debug: false
+  test_mode: false
+  sample_data_path: "data/documents/"
